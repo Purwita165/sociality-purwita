@@ -10,24 +10,18 @@ interface AppLayoutProps {
   showBottomNavigation?: boolean;
 }
 
-export function AppLayout({
+export default function RootLayout({
   children,
-  showBottomNavigation = true,
-}: AppLayoutProps) {
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <AuthGuard>
-      <AuthInitializer />
-      <div className='min-h-screen bg-black'>
-        <Navbar />
-        <main
-          className={`w-full px-0 pt-0 ${
-            showBottomNavigation ? 'pb-28' : 'pb-0'
-          }`}
-        >
-          {children}
-        </main>
-        {showBottomNavigation && <BottomNavigation />}
-      </div>
-    </AuthGuard>
+    <html>
+      <body>
+        <div>TEST LAYOUT</div>
+        {children}
+      </body>
+    </html>
   );
 }
+

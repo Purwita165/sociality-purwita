@@ -11,56 +11,46 @@ export function AuthInitializer() {
   const dispatch = useDispatch();
   const pathname = usePathname();
 
-  // Don't run on auth pages
   const isAuthPage = pathname === '/login' || pathname === '/register';
 
-  // Fetch user data if token exists
+  const token =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('token')
+      : null;
+
+  const shouldFetch =
+    !isAuthPage &&
+    !!(token && token !== 'undefined' && token !== 'null');
+
   const { data: meData, error: meError } = useQuery({
     queryKey: ['me'],
     queryFn: usersApi.getMe,
-    enabled: () => {
-      if (isAuthPage) return false;
-      if (typeof window === 'undefined') return false;
-      const token = localStorage.getItem('token');
-      return !!(token && token !== 'undefined' && token !== 'null');
-    },
+    enabled: shouldFetch,
     retry: false,
   });
 
+  // Set token immediately
   useEffect(() => {
-    if (isAuthPage) return;
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('token');
-      if (token && token !== 'undefined' && token !== 'null') {
-        // Set token in Redux store immediately
-        dispatch(setCredentials({ user: null, token }));
-      }
-    }
-  }, [isAuthPage, dispatch]);
+    if (!shouldFetch) return;
 
+    dispatch(setCredentials({ user: null, token: token! }));
+  }, [shouldFetch, dispatch, token]);
+
+  // Update user when fetched
   useEffect(() => {
-    if (isAuthPage) return;
-    if (meData && typeof window !== 'undefined') {
-      const token = localStorage.getItem('token');
-      if (token && token !== 'undefined' && token !== 'null') {
-        // Extract profile from the API response
-        const userProfile = meData.profile || meData;
-        // Update Redux store with user data when fetched
-        dispatch(setCredentials({ user: userProfile, token }));
-      }
-    }
-  }, [isAuthPage, meData, dispatch]);
+    if (!shouldFetch || !meData) return;
 
-  // Handle invalid token errors
+    const userProfile = meData.profile || meData;
+    dispatch(setCredentials({ user: userProfile, token: token! }));
+  }, [shouldFetch, meData, dispatch, token]);
+
+  // Handle invalid token
   useEffect(() => {
-    if (isAuthPage) return;
-    if (meError && typeof window !== 'undefined') {
-      // If we get an error (like 401), the token is invalid
-      // Clear it from localStorage and Redux
-      localStorage.removeItem('token');
-      dispatch(setCredentials({ user: null, token: '' }));
-    }
-  }, [isAuthPage, meError, dispatch]);
+    if (!shouldFetch || !meError) return;
 
-  return null; // This component doesn't render anything
+    localStorage.removeItem('token');
+    dispatch(setCredentials({ user: null, token: '' }));
+  }, [shouldFetch, meError, dispatch]);
+
+  return null;
 }
