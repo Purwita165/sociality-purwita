@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usersApi } from '@/lib/api';
-import { AppLayout } from '@/components/layout/AppLayout';
+import AppLayout from '@/components/layout/AppLayout';
 import { Input } from '@/components/ui/input';
 import { UserChip } from '@/components/users/UserChip';
 import { Search, Loader2 } from 'lucide-react';

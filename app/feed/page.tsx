@@ -7,7 +7,7 @@ import { postsApi } from '@/lib/api';
 import { PostCard } from '@/components/posts/PostCard';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
-import { AppLayout } from '@/components/layout/AppLayout';
+import AppLayout from '@/components/layout/AppLayout';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { useRouter, useSearchParams } from 'next/navigation';

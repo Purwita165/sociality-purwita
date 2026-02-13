@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
@@ -11,46 +11,74 @@ export function AuthInitializer() {
   const dispatch = useDispatch();
   const pathname = usePathname();
 
-  const isAuthPage = pathname === '/login' || pathname === '/register';
+  const isAuthPage =
+    pathname === '/login' || pathname === '/register';
 
-  const token =
-    typeof window !== 'undefined'
-      ? localStorage.getItem('token')
-      : null;
+  // ✅ FIX: store token in state (NOT direct localStorage read)
+  const [token, setToken] = useState<string | null>(null);
 
-  const shouldFetch =
-    !isAuthPage &&
-    !!(token && token !== 'undefined' && token !== 'null');
+  // load token once
+  useEffect(() => {
+    const storedToken = localStorage.getItem('token');
 
-  const { data: meData, error: meError } = useQuery({
+    if (
+      storedToken &&
+      storedToken !== 'undefined' &&
+      storedToken !== 'null'
+    ) {
+      setToken(storedToken);
+    }
+  }, []);
+
+  const shouldFetch = !!token && !isAuthPage;
+
+  const { data, error } = useQuery({
     queryKey: ['me'],
     queryFn: usersApi.getMe,
     enabled: shouldFetch,
     retry: false,
   });
 
-  // Set token immediately
+  // set token immediately
   useEffect(() => {
-    if (!shouldFetch) return;
+    if (!token) return;
 
-    dispatch(setCredentials({ user: null, token: token! }));
-  }, [shouldFetch, dispatch, token]);
+    dispatch(
+      setCredentials({
+        user: null,
+        token,
+      })
+    );
+  }, [token, dispatch]);
 
-  // Update user when fetched
+  // update user
   useEffect(() => {
-    if (!shouldFetch || !meData) return;
+    if (!data || !token) return;
 
-    const userProfile = meData.profile || meData;
-    dispatch(setCredentials({ user: userProfile, token: token! }));
-  }, [shouldFetch, meData, dispatch, token]);
+    const userProfile = data.profile || data;
 
-  // Handle invalid token
+    dispatch(
+      setCredentials({
+        user: userProfile,
+        token,
+      })
+    );
+  }, [data, token, dispatch]);
+
+  // invalid token
   useEffect(() => {
-    if (!shouldFetch || !meError) return;
+    if (!error) return;
 
     localStorage.removeItem('token');
-    dispatch(setCredentials({ user: null, token: '' }));
-  }, [shouldFetch, meError, dispatch]);
+    setToken(null);
+
+    dispatch(
+      setCredentials({
+        user: null,
+        token: '',
+      })
+    );
+  }, [error, dispatch]);
 
   return null;
 }

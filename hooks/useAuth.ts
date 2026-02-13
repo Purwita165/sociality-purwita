@@ -1,12 +1,12 @@
-import React from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useDispatch, useSelector } from 'react-redux';
-import { useRouter } from 'next/navigation';
-import { authApi, usersApi } from '@/lib/api';
-import { setCredentials, logout as logoutAction } from '@/store/authSlice';
-import { RootState } from '@/store';
-import { useToast } from '@/components/ui/use-toast';
-import type { LoginCredentials, RegisterCredentials } from '@/types';
+import React from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useDispatch, useSelector } from "react-redux";
+import { useRouter } from "next/navigation";
+import { authApi, usersApi } from "@/lib/api";
+import { setCredentials, logout as logoutAction } from "@/store/authSlice";
+import { RootState } from "@/store";
+import { useToast } from "@/components/ui/use-toast";
+import type { LoginCredentials, RegisterCredentials } from "@/types";
 
 export function useAuth() {
   const dispatch = useDispatch();
@@ -14,16 +14,16 @@ export function useAuth() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { user, token, isAuthenticated } = useSelector(
-    (state: RootState) => state.auth
+    (state: RootState) => state.auth,
   );
 
   // Initialize auth state from localStorage
   const { data: meData } = useQuery({
-    queryKey: ['me'],
+    queryKey: ["me"],
     queryFn: usersApi.getMe,
     enabled:
       !!token ||
-      (typeof window !== 'undefined' && !!localStorage.getItem('token')),
+      (typeof window !== "undefined" && !!localStorage.getItem("token")),
     retry: false,
   });
 
@@ -35,8 +35,8 @@ export function useAuth() {
       dispatch(
         setCredentials({
           user: userProfile,
-          token: localStorage.getItem('token') || '',
-        })
+          token: localStorage.getItem("token") || "",
+        }),
       );
     }
   }, [meData, dispatch]);
@@ -45,19 +45,22 @@ export function useAuth() {
   const loginMutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: (data) => {
-      localStorage.setItem('token', data.token);
+      localStorage.setItem("token", data.token);
       dispatch(setCredentials({ user: null, token: data.token }));
-      router.push('/feed');
+      router.push("/feed");
       toast({
-        title: 'Welcome back!',
+        title: "Welcome back!",
         description: `Logged in successfully`,
       });
     },
     onError: (error: any) => {
+      console.log("REGISTER ERROR FULL:", error);
+
       toast({
-        title: 'Login failed',
-        description: error.response?.data?.message || 'Invalid credentials',
-        variant: 'destructive',
+        title: "Registration failed",
+        description:
+          error?.message || error?.error || error?.details || "Unknown error",
+        variant: "destructive",
       });
     },
   });
@@ -66,20 +69,20 @@ export function useAuth() {
   const registerMutation = useMutation({
     mutationFn: authApi.register,
     onSuccess: (data) => {
-      localStorage.setItem('token', data.token);
+      localStorage.setItem("token", data.token);
       dispatch(setCredentials({ user: null, token: data.token }));
-      router.push('/feed');
+      router.push("/feed");
       toast({
-        title: 'Account created!',
+        title: "Account created!",
         description: `Welcome!`,
       });
     },
     onError: (error: any) => {
       toast({
-        title: 'Registration failed',
+        title: "Registration failed",
         description:
-          error.response?.data?.message || 'Could not create account',
-        variant: 'destructive',
+          error.response?.data?.message || "Could not create account",
+        variant: "destructive",
       });
     },
   });
@@ -94,19 +97,19 @@ export function useAuth() {
 
   const logout = () => {
     // Clear token first
-    localStorage.removeItem('token');
+    localStorage.removeItem("token");
     // Clear Redux state
     dispatch(logoutAction());
     // Clear all cached queries
     queryClient.clear();
     // Show success message
     toast({
-      title: 'Logged out',
-      description: 'You have been logged out successfully',
+      title: "Logged out",
+      description: "You have been logged out successfully",
     });
     // Add a small delay to prevent race conditions with API requests
     setTimeout(() => {
-      window.location.href = '/';
+      window.location.href = "/";
     }, 100);
   };
 

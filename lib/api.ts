@@ -12,10 +12,10 @@ import type {
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  'https://socialmediaapi-production-fc0e.up.railway.app';
+  'https://social-media-be-400174736012.asia-southeast2.run.app/api';
 
 export const api = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -67,14 +67,27 @@ api.interceptors.response.use(
 
 // ============= AUTH API =============
 export const authApi = {
-  register: (data: RegisterCredentials) =>
-    api.post('/auth/register', data).then((res) => {
-      // Handle the wrapped response format
-      if ((res.data as any).success && (res.data as any).data) {
-        return (res.data as any).data;
-      }
-      return res.data;
-    }),
+  register: async (data: RegisterCredentials) => {
+  try {
+    const res = await api.post("/auth/register", data);
+
+    console.log("REGISTER SUCCESS FULL:", res);
+    console.log("REGISTER SUCCESS DATA:", res.data);
+
+    return res.data;
+  } catch (error: any) {
+
+    console.log("========== REGISTER ERROR ==========");
+    console.log("FULL ERROR:", error);
+    console.log("RESPONSE:", error.response);
+    console.log("STATUS:", error.response?.status);
+    console.log("DATA:", error.response?.data);
+    console.log("MESSAGE:", error.response?.data?.message);
+    console.log("====================================");
+
+    throw error;
+  }
+},
 
   login: (data: LoginCredentials) =>
     api.post('/auth/login', data).then((res) => {

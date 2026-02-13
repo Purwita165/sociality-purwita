@@ -1,6 +1,5 @@
 'use client';
 
-import { AuthGuard } from '@/components/auth/AuthGuard';
 import { AuthInitializer } from '@/components/auth/AuthInitializer';
 import { Navbar } from './Navbar';
 import { BottomNavigation } from '@/components/navigation/BottomNavigation';
@@ -10,18 +9,23 @@ interface AppLayoutProps {
   showBottomNavigation?: boolean;
 }
 
-export default function RootLayout({
+export default function AppLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+  showBottomNavigation = true,
+}: AppLayoutProps) {
   return (
-    <html>
-      <body>
-        <div>TEST LAYOUT</div>
-        {children}
-      </body>
-    </html>
+    <>
+      <AuthInitializer />
+
+      <div className="min-h-screen bg-black text-white">
+        <Navbar />
+
+        <main className="pb-20">
+          {children}
+        </main>
+
+        {showBottomNavigation && <BottomNavigation />}
+      </div>
+    </>
   );
 }
-
