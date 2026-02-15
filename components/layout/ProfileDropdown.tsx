@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { UserAvatar } from '@/components/users/UserAvatar';
-import { Button } from '@/components/ui/button';
 import { LogOut, User, Settings } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import type { UserType } from '@/types';
@@ -17,7 +16,6 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { logout } = useAuth();
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -29,9 +27,8 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
     }
 
     document.addEventListener('mousedown', handleClickOutside);
-    return () => {
+    return () =>
       document.removeEventListener('mousedown', handleClickOutside);
-    };
   }, []);
 
   const handleLogout = () => {
@@ -40,52 +37,55 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
   };
 
   return (
-    <div className='relative' ref={dropdownRef}>
-      {/* Profile Button */}
+    <div className="relative" ref={dropdownRef}>
+      
+      {/* Avatar Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className='flex items-center gap-3 hover:opacity-80 transition-opacity focus:outline-none'
+        className="flex items-center gap-2 hover:opacity-80"
       >
-        <UserAvatar user={user} size='md' />
-        <span className='text-white text-sm font-medium hidden sm:block'>
-          {user.name || user.username}
+        <UserAvatar user={user} size="sm" />
+        <span className="text-white text-sm hidden md:block">
+          {user.name}
         </span>
       </button>
 
-      {/* Dropdown Menu */}
+      {/* Dropdown */}
       {isOpen && (
-        <div className='absolute right-0 top-full mt-2 w-56 bg-[#0A0D12] border border-[#181D27] rounded-xl shadow-lg py-2 z-50 animate-in slide-in-from-top-2 duration-200'>
-          {/* Profile Link */}
+        <div className="absolute right-0 mt-2 w-52 bg-[#0A0D12] border border-[#181D27] rounded-xl shadow-lg z-[9999]">
+          
+          {/* View Profile */}
           <Link
-            href='/me'
-            className='flex items-center gap-3 px-4 py-3 text-sm text-[#FDFDFD] hover:bg-[#181D27] transition-colors'
+            href="/me"
             onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-[#181D27]"
           >
-            <User className='h-4 w-4 text-[#A4A7AE]' />
-            <span className='font-medium'>View Profile</span>
+            <User size={16} />
+            View Profile
           </Link>
 
-          {/* Settings Link */}
+          {/* Settings */}
           <Link
-            href='/settings'
-            className='flex items-center gap-3 px-4 py-3 text-sm text-[#FDFDFD] hover:bg-[#181D27] transition-colors'
+            href="/settings"
             onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-[#181D27]"
           >
-            <Settings className='h-4 w-4 text-[#A4A7AE]' />
-            <span className='font-medium'>Settings</span>
+            <Settings size={16} />
+            Settings
           </Link>
 
           {/* Divider */}
-          <div className='border-t border-[#181D27] my-2' />
+          <div className="border-t border-[#181D27]" />
 
-          {/* Logout Button */}
+          {/* Logout */}
           <button
             onClick={handleLogout}
-            className='flex items-center gap-3 px-4 py-3 text-sm text-[#FF6B6B] hover:bg-[#181D27] transition-colors w-full text-left'
+            className="flex items-center gap-3 px-4 py-3 text-sm w-full text-left text-red-400 hover:bg-[#181D27]"
           >
-            <LogOut className='h-4 w-4' />
-            <span className='font-medium'>Logout</span>
+            <LogOut size={16} />
+            Logout
           </button>
+
         </div>
       )}
     </div>

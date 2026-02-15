@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { usersApi, followApi } from '@/lib/api';
-import { AppLayout } from '@/components/layout/AppLayout';
+import AppLayout from '@/components/layout/AppLayout';
 import { UserAvatar } from '@/components/users/UserAvatar';
 import { FollowButton } from '@/components/interactions/FollowButton';
 import { Button } from '@/components/ui/button';

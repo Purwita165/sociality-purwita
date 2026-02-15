@@ -3,8 +3,7 @@
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { postsApi } from '@/lib/api';
-import { PostCard } from '@/components/posts/PostCard';
-import { Navbar } from '@/components/layout/Navbar';
+import { PostCard } from '@/components/posts/PostCard'
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { AuthInitializer } from '@/components/auth/AuthInitializer';
 import { ArrowLeft } from 'lucide-react';
@@ -32,7 +31,6 @@ export default function PostDetailPage() {
       <AuthGuard>
         <AuthInitializer />
         <div className='min-h-screen w-full bg-black'>
-          <Navbar />
           <div className='max-w-4xl mx-auto px-4 pt-20'>
             <div className='border border-[#181D27] rounded-lg animate-pulse bg-black'>
               <div className='h-96 bg-[#181D27]' />
@@ -48,7 +46,6 @@ export default function PostDetailPage() {
       <AuthGuard>
         <AuthInitializer />
         <div className='min-h-screen w-full bg-black'>
-          <Navbar />
           <div className='max-w-4xl mx-auto text-center py-12 pt-20'>
             <p className='text-[#A4A7AE]'>Post not found</p>
           </div>
@@ -61,7 +58,6 @@ export default function PostDetailPage() {
     <AuthGuard>
       <AuthInitializer />
       <div className='min-h-screen w-full bg-black'>
-        <Navbar />
         <div className='max-w-4xl mx-auto px-4 pt-24 pb-8'>
           {/* Back to Feed Button */}
           <div className='mb-8'>

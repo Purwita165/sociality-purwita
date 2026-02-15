@@ -16,7 +16,7 @@ export function ProfileNavbar({ user }: ProfileNavbarProps) {
   return (
     <>
       {/* Mobile Profile Navbar - Only visible on mobile */}
-      <header className='md:hidden fixed top-0 left-0 w-full h-16 bg-black border-b border-[#181D27] flex flex-row justify-between items-center px-4 z-50'>
+      <header className="md:hidden fixed top-0 left-0 right-0 z-50 bg-black">
         {/* Left Section - Back Arrow + Name */}
         <div className='flex flex-row items-center gap-2 flex-1'>
           {/* Back Arrow */}

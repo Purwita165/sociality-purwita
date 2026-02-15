@@ -1,20 +1,11 @@
-import type { Metadata } from 'next';
-import './globals.css';
-import { Providers } from '@/lib/providers';
-import { Toaster } from '@/components/ui/toaster';
+// app/layout.tsx
 
-export const metadata: Metadata = {
-  title: 'Social Media App',
-  description: 'A modern social media application built with Next.js',
-  icons: {
-    icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: 'any' },
-    ],
-    apple: '/icons/apple-touch-icon.png',
-  },
-  manifest: '/manifest.json',
-  themeColor: '#6936F2',
+import "./globals.css";
+import AppLayout from "@/components/layout/AppLayout";
+
+export const metadata = {
+  title: "Sociality",
+  description: "Social media app",
 };
 
 export default function RootLayout({
@@ -23,12 +14,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang='en'>
-      <body className='font-sans antialiased'>
-        <Providers>
-          {children}
-          <Toaster />
-        </Providers>
+    <html lang="en">
+      <body>
+        <AppLayout>{children}</AppLayout>
       </body>
     </html>
   );

@@ -1,31 +1,29 @@
-'use client';
+"use client";
 
-import { AuthInitializer } from '@/components/auth/AuthInitializer';
-import { Navbar } from './Navbar';
-import { BottomNavigation } from '@/components/navigation/BottomNavigation';
-
-interface AppLayoutProps {
-  children: React.ReactNode;
-  showBottomNavigation?: boolean;
-}
+import Providers from "@/components/providers/Providers";
+import { AuthInitializer } from "@/components/auth/AuthInitializer";
+import { Navbar } from "@/components/layout/Navbar";
 
 export default function AppLayout({
   children,
-  showBottomNavigation = true,
-}: AppLayoutProps) {
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <>
+    <Providers>
+
       <AuthInitializer />
 
       <div className="min-h-screen bg-black text-white">
+
         <Navbar />
 
-        <main className="pb-20">
+        <main>
           {children}
         </main>
 
-        {showBottomNavigation && <BottomNavigation />}
       </div>
-    </>
+
+    </Providers>
   );
 }

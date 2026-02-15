@@ -1,48 +1,66 @@
-'use client';
+"use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getAvatarUrl } from '@/lib/images';
-import type { UserType } from '@/types';
+import Image from "next/image";
+import type { UserType } from "@/types";
 
 interface UserAvatarProps {
-  user: Pick<UserType, 'avatarUrl' | 'name' | 'username'>;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  user: UserType;
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
-const sizeClasses = {
-  sm: 'h-8 w-8 text-xs',
-  md: 'h-10 w-10 text-sm',
-  lg: 'h-16 w-16 text-lg',
-  xl: 'h-24 w-24 text-2xl',
-};
+export function UserAvatar({
+  user,
+  size = "md",
+  className = "",
+}: UserAvatarProps) {
+  // =========================
+  // SIZE CLASS
+  // =========================
 
-export function UserAvatar({ user, size = 'md', className }: UserAvatarProps) {
-  // Add defensive checks for undefined user data
-  if (!user) {
-    return (
-      <Avatar className={`${sizeClasses[size]} ${className || ''}`}>
-        <AvatarFallback>??</AvatarFallback>
-      </Avatar>
-    );
-  }
+  const sizeClass =
+    size === "sm"
+      ? "w-6 h-6"
+      : size === "lg"
+        ? "w-12 h-12"
+        : size === "xl"
+          ? "w-16 h-16"
+          : "w-8 h-8";
 
-  const initials =
-    user.name
-      ?.split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2) ||
-    (user.username ? user.username.slice(0, 2).toUpperCase() : '??');
+  // =========================
+  // AVATAR URL (SAFE)
+  // =========================
+
+  const avatarUrl = user?.avatarUrl || null;
+
+  // =========================
+  // INITIAL
+  // =========================
+
+  const initial =
+    user?.name?.charAt(0)?.toUpperCase() ||
+    user?.username?.charAt(0)?.toUpperCase() ||
+    "U";
+
+  // =========================
+  // RENDER
+  // =========================
 
   return (
-    <Avatar className={`${sizeClasses[size]} ${className || ''}`}>
-      <AvatarImage
-        src={getAvatarUrl(user.avatarUrl)}
-        alt={user.name || user.username}
-      />
-      <AvatarFallback>{initials}</AvatarFallback>
-    </Avatar>
+    <div
+      className={`${sizeClass} ${className} rounded-full overflow-hidden bg-[#6936F2] flex items-center justify-center select-none`}
+    >
+      {avatarUrl ? (
+        <Image
+          src={avatarUrl}
+          alt="avatar"
+          width={100}
+          height={100}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <span className="text-white font-bold">{initial}</span>
+      )}
+    </div>
   );
 }

@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { likesApi } from '@/lib/api';
-import { AppLayout } from '@/components/layout/AppLayout';
+import AppLayout from '@/components/layout/AppLayout';
 import { PostCard } from '@/components/posts/PostCard';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Loader2 } from 'lucide-react';

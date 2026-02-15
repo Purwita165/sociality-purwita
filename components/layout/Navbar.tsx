@@ -1,173 +1,154 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { Input } from '@/components/ui/input';
-import { UserAvatar } from '@/components/users/UserAvatar';
-import { ProfileDropdown } from './ProfileDropdown';
-import { MobileSearchModal } from '@/components/search/MobileSearchModal';
-import { DesktopSearchDropdown } from '@/components/search/DesktopSearchDropdown';
-import { MobileMenuDropdown } from './MobileMenuDropdown';
-import { useSelector } from 'react-redux';
-import { RootState } from '@/store';
-import { Search, Menu } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { usersApi } from '@/lib/api';
+import Link from "next/link";
+import Image from "next/image";
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "@/store";
+import { useState, useRef, useEffect } from "react";
+import { setCredentials } from "@/store/authSlice";
+import { useRouter } from "next/navigation";
+import { SearchInput } from "./SearchInput";
+
+
 
 export function Navbar() {
+
   const { user, isAuthenticated } = useSelector(
     (state: RootState) => state.auth
   );
-  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
-  const [isMenuDropdownOpen, setIsMenuDropdownOpen] = useState(false);
-  const [desktopSearchQuery, setDesktopSearchQuery] = useState('');
-  const [isDesktopDropdownOpen, setIsDesktopDropdownOpen] = useState(false);
-  const [isInitializing, setIsInitializing] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  // Check if we're still loading authentication state
-  const { isLoading: isAuthLoading } = useQuery({
-    queryKey: ['me'],
-    queryFn: usersApi.getMe,
-    enabled: () => {
-      if (typeof window === 'undefined') return false;
-      const token = localStorage.getItem('token');
-      return !!(token && token !== 'undefined' && token !== 'null');
-    },
-    retry: false,
-  });
+  const dispatch = useDispatch();
+  const router = useRouter();
 
-  // Handle client-side mounting and initialization check
+  const [open, setOpen] = useState(false);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // close when click outside
   useEffect(() => {
-    setMounted(true);
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () =>
+      document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (mounted) {
-      const token = localStorage.getItem('token');
-      const hasToken = !!(token && token !== 'undefined' && token !== 'null');
-      setIsInitializing(hasToken && !user);
-    }
-  }, [mounted, user]);
+  function handleLogout() {
+
+    localStorage.removeItem("token");
+
+    dispatch(
+      setCredentials({
+        user: null,
+        token: "",
+      })
+    );
+
+    router.push("/login");
+  }
 
   return (
-    <header className='fixed top-0 left-0 w-full h-16 md:h-20 bg-black border-b border-[#181D27] flex flex-row justify-between items-center px-4 md:px-[120px] gap-4 md:gap-[124px] z-50'>
-      {/* Logo Section */}
-      <Link
-        href='/feed'
-        className='flex items-center gap-3 hover:opacity-80 transition-opacity'
-      >
-        <Image
-          src='/logos/main-logo.svg'
-          alt='Sociality'
-          width={30}
-          height={30}
-          className='w-[30px] h-[30px]'
-        />
-        <span className='text-white text-xl md:text-lg font-bold md:font-semibold'>
-          Sociality
-        </span>
-      </Link>
+    <header className="bg-[#0B1120] border-b border-gray-800">
 
-      {/* Desktop Search Bar - Hidden on mobile */}
-      <div className='hidden md:flex mx-auto relative'>
-        <div className='relative w-[491px] h-12'>
-          <Search
-            className='absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[#717680]'
-            strokeWidth={1.25}
-          />
-          <Input
-            type='text'
-            placeholder='Search'
-            value={desktopSearchQuery}
-            onChange={(e) => {
-              setDesktopSearchQuery(e.target.value);
-              setIsDesktopDropdownOpen(e.target.value.length > 0);
-            }}
-            onFocus={() => {
-              if (desktopSearchQuery.length > 0) {
-                setIsDesktopDropdownOpen(true);
-              }
-            }}
-            className='w-full h-full pl-10 pr-4 bg-[#0A0D12] border-[#181D27] text-white placeholder-[#FDFDFD] focus:border-purple-500 focus:ring-purple-500 rounded-full'
-          />
-        </div>
+      <div className="max-w-4xl mx-auto flex items-center justify-between px-4 h-14">
 
-        {/* Desktop Search Dropdown */}
-        <DesktopSearchDropdown
-          isOpen={isDesktopDropdownOpen}
-          onClose={() => {
-            setIsDesktopDropdownOpen(false);
-            setDesktopSearchQuery('');
-          }}
-          searchQuery={desktopSearchQuery}
-        />
-      </div>
-
-      {/* Right Section */}
-      <div className='flex items-center gap-4 md:gap-3'>
-        {/* Mobile Search Icon - Only visible on mobile */}
-        <button
-          className='md:hidden p-2 hover:opacity-80 transition-opacity'
-          onClick={() => setIsSearchModalOpen(true)}
+        {/* logo */}
+        <Link
+          href="/feed"
+          className="text-white font-bold text-lg"
         >
-          <Search className='h-5 w-5 text-white' strokeWidth={1.25} />
-        </button>
+          Sociality
+        </Link>
 
-        {/* Profile Section */}
-        {!mounted ? (
-          // Show loading state during SSR/hydration
-          <div className='flex items-center gap-2'>
-            <div className='w-8 h-8 bg-gray-700 rounded-full animate-pulse'></div>
-          </div>
-        ) : isInitializing ? (
-          // Show loading state while initializing auth
-          <div className='flex items-center gap-2'>
-            <div className='w-8 h-8 bg-gray-700 rounded-full animate-pulse'></div>
-          </div>
-        ) : user && isAuthenticated ? (
-          <ProfileDropdown user={user} />
-        ) : (
-          <>
-            {/* Mobile Menu Icon - Only visible on mobile when logged out */}
-            <button
-              className='md:hidden p-2 hover:opacity-80 transition-opacity'
-              onClick={() => setIsMenuDropdownOpen(!isMenuDropdownOpen)}
-            >
-              <Menu className='h-6 w-6 text-white' strokeWidth={1.5} />
-            </button>
+        <SearchInput />
 
-            {/* Desktop Auth Buttons - Hidden on mobile */}
-            <div className='hidden md:flex items-center gap-3'>
-              <Link
-                href='/login'
-                className='flex items-center justify-center w-[130px] h-11 border border-[#181D27] rounded-full text-[#FDFDFD] font-bold text-base leading-[30px] tracking-[-0.02em] hover:opacity-80 transition-opacity'
-              >
+        {/* right side */}
+        <div className="flex items-center gap-4">
+
+          {!isAuthenticated || !user ? (
+            <>
+              <Link href="/login" className="text-white">
                 Login
               </Link>
+
               <Link
-                href='/register'
-                className='flex items-center justify-center w-[130px] h-11 bg-[#6936F2] rounded-full text-[#FDFDFD] font-bold text-base leading-[30px] tracking-[-0.02em] hover:opacity-80 transition-opacity'
+                href="/register"
+                className="bg-blue-600 text-white px-3 py-1 rounded"
               >
                 Register
               </Link>
+            </>
+          ) : (
+
+            <div
+              className="relative"
+              ref={dropdownRef}
+            >
+
+              {/* avatar button */}
+              <button
+                onClick={() => setOpen(!open)}
+                className="flex items-center gap-2"
+              >
+
+                {user.avatarUrl ? (
+                  <Image
+                    src={user.avatarUrl}
+                    alt="avatar"
+                    width={32}
+                    height={32}
+                    className="rounded-full"
+                  />
+                ) : (
+                  <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white">
+                    {user.name?.charAt(0)}
+                  </div>
+                )}
+
+                <span className="text-white text-sm">
+                  {user.name}
+                </span>
+
+              </button>
+
+              {/* dropdown */}
+              {open && (
+                <div className="absolute right-0 mt-2 w-48 bg-gray-900 border border-gray-700 rounded shadow-lg">
+
+                  <Link
+                    href="/me"
+                    className="block px-4 py-2 text-white hover:bg-gray-800"
+                    onClick={() => setOpen(false)}
+                  >
+                    Edit Profile
+                  </Link>
+
+                  <button
+                    onClick={handleLogout}
+                    className="block w-full text-left px-4 py-2 text-red-400 hover:bg-gray-800"
+                  >
+                    Logout
+                  </button>
+
+                </div>
+              )}
+
             </div>
-          </>
-        )}
+
+          )}
+
+        </div>
+
       </div>
 
-      {/* Mobile Search Modal */}
-      <MobileSearchModal
-        isOpen={isSearchModalOpen}
-        onClose={() => setIsSearchModalOpen(false)}
-      />
-
-      {/* Mobile Menu Dropdown */}
-      <MobileMenuDropdown
-        isOpen={isMenuDropdownOpen}
-        onClose={() => setIsMenuDropdownOpen(false)}
-      />
     </header>
   );
 }

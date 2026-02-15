@@ -1,81 +1,64 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
 
-import { useInfiniteQuery } from '@tanstack/react-query';
+import AppLayout from '@/components/layout/AppLayout';
+import { SavedPostsGrid } from '@/components/posts/SavedPostsGrid';
+
 import { savesApi } from '@/lib/api';
-import { AppLayout } from '@/components/layout/AppLayout';
-import { PostCard } from '@/components/posts/PostCard';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import type { PostType } from '@/types';
 
-export default function MySavedPostsPage() {
-  const router = useRouter();
+export default function SavedPage() {
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteQuery({
-      queryKey: ['saved-posts'],
-      queryFn: ({ pageParam = 1 }) => savesApi.getMySavedPosts(pageParam),
-      getNextPageParam: (lastPage) => {
-        if (
-          lastPage.pagination &&
-          lastPage.pagination.page < lastPage.pagination.totalPages
-        ) {
-          return lastPage.pagination.page + 1;
-        }
-        return undefined;
-      },
-      initialPageParam: 1,
-    });
+  // GET USER FROM REDUX
+  const { user, isAuthenticated } = useSelector(
+    (state: RootState) => state.auth
+  );
 
-  const posts = data?.pages.flatMap((page) => page.items) || [];
+  // FETCH SAVED POSTS
+  const {
+    data: savedResponse,
+    isLoading,
+  } = useQuery({
+    queryKey: ['saved-posts'],
+    queryFn: () => savesApi.getMySavedPosts(),
+    enabled: !!user,
+  });
 
+  // EXTRACT POSTS FROM RESPONSE
+  const savedPosts: PostType[] =
+    savedResponse?.items?.map((item: any) => item.post) || [];
+
+  // NOT LOGGED IN
+  if (!isAuthenticated) {
+    return (
+      <AppLayout>
+        <div className="flex justify-center items-center min-h-screen text-white">
+          Please login first
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // PAGE CONTENT
   return (
     <AppLayout>
-      <div className='max-w-2xl mx-auto px-4'>
-        <div className='bg-white rounded-lg border p-6 mb-6'>
-          <div className='flex items-center gap-4'>
-            <Button variant='ghost' size='icon' onClick={() => router.back()}>
-              <ArrowLeft className='h-5 w-5' />
-            </Button>
-            <h1 className='text-2xl font-bold'>Saved Posts</h1>
-          </div>
-        </div>
+      <div className="w-full max-w-5xl mx-auto pt-20 px-4">
 
-        {isLoading ? (
-          <div className='flex justify-center py-12'>
-            <Loader2 className='h-6 w-6 animate-spin' />
-          </div>
-        ) : posts.length > 0 ? (
-          <div className='space-y-6'>
-            {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-            {hasNextPage && (
-              <div className='flex justify-center py-6'>
-                <Button
-                  onClick={() => fetchNextPage()}
-                  disabled={isFetchingNextPage}
-                  variant='outline'
-                >
-                  {isFetchingNextPage ? (
-                    <>
-                      <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                      Loading...
-                    </>
-                  ) : (
-                    'Load More'
-                  )}
-                </Button>
-              </div>
-            )}
-          </div>
-        ) : (
-          <p className='text-center text-muted-foreground py-12'>
-            No saved posts yet
-          </p>
-        )}
+        {/* PAGE TITLE */}
+        <h1 className="text-white text-xl font-bold mb-6">
+          Saved Posts
+        </h1>
+
+        {/* POSTS GRID */}
+        <SavedPostsGrid
+          posts={savedPosts}
+          isLoading={isLoading}
+        />
+
       </div>
     </AppLayout>
   );

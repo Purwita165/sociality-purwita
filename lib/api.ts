@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios';
+import axios, { AxiosError } from "axios";
 import type {
   AuthResponse,
   LoginCredentials,
@@ -8,31 +8,31 @@ import type {
   PostType,
   CommentType,
   PaginatedResponse,
-} from '@/types';
+} from "@/types";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  'https://social-media-be-400174736012.asia-southeast2.run.app/api';
+  "https://social-media-be-400174736012.asia-southeast2.run.app/api";
 
 export const api = axios.create({
   baseURL: API_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
 // Request interceptor to add token
 api.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token');
-    if (token && token !== 'undefined' && token !== 'null') {
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("token");
+
+    if (token && token !== "undefined" && token !== "null") {
       config.headers.Authorization = `Bearer ${token}`;
     }
   }
 
-  // Remove Content-Type header for FormData to let browser set it with boundary
+  // Remove Content-Type header for FormData
   if (config.data instanceof FormData) {
-    delete config.headers['Content-Type'];
+    delete config.headers["Content-Type"];
   }
 
   return config;
@@ -43,54 +43,53 @@ api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.response?.status === 401) {
-      if (typeof window !== 'undefined') {
+      if (typeof window !== "undefined") {
         const currentPath = window.location.pathname;
         // Don't redirect if we're already on public pages
         if (
-          currentPath === '/' ||
-          currentPath === '/login' ||
-          currentPath === '/register'
+          currentPath === "/" ||
+          currentPath === "/login" ||
+          currentPath === "/register"
         ) {
           // Just clear the token silently, don't redirect
-          localStorage.removeItem('token');
+          localStorage.removeItem("token");
           return Promise.reject(error);
         }
 
         // Only redirect to login page for protected pages
-        localStorage.removeItem('token');
-        window.location.href = '/login';
+        localStorage.removeItem("token");
+        window.location.href = "/login";
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 // ============= AUTH API =============
 export const authApi = {
   register: async (data: RegisterCredentials) => {
-  try {
-    const res = await api.post("/auth/register", data);
+    try {
+      const res = await api.post("/auth/register", data);
 
-    console.log("REGISTER SUCCESS FULL:", res);
-    console.log("REGISTER SUCCESS DATA:", res.data);
+      console.log("REGISTER SUCCESS FULL:", res);
+      console.log("REGISTER SUCCESS DATA:", res.data);
 
-    return res.data;
-  } catch (error: any) {
+      return res.data;
+    } catch (error: any) {
+      console.log("========== REGISTER ERROR ==========");
+      console.log("FULL ERROR:", error);
+      console.log("RESPONSE:", error.response);
+      console.log("STATUS:", error.response?.status);
+      console.log("DATA:", error.response?.data);
+      console.log("MESSAGE:", error.response?.data?.message);
+      console.log("====================================");
 
-    console.log("========== REGISTER ERROR ==========");
-    console.log("FULL ERROR:", error);
-    console.log("RESPONSE:", error.response);
-    console.log("STATUS:", error.response?.status);
-    console.log("DATA:", error.response?.data);
-    console.log("MESSAGE:", error.response?.data?.message);
-    console.log("====================================");
-
-    throw error;
-  }
-},
+      throw error;
+    }
+  },
 
   login: (data: LoginCredentials) =>
-    api.post('/auth/login', data).then((res) => {
+    api.post("/auth/login", data).then((res) => {
       // Handle the wrapped response format
       if ((res.data as any).success && (res.data as any).data) {
         return (res.data as any).data;
@@ -102,7 +101,7 @@ export const authApi = {
 // ============= USERS API =============
 export const usersApi = {
   getMe: () => {
-    return api.get('/me').then((res) => {
+    return api.get("/me").then((res) => {
       // Return the full response to access both profile and stats
       if ((res.data as any).success && (res.data as any).data) {
         return (res.data as any).data;
@@ -112,10 +111,10 @@ export const usersApi = {
   },
 
   updateMe: (formData: FormData) =>
-    api.patch<UserType>('/me', formData).then((res) => res.data),
+    api.patch<UserType>("/me", formData).then((res) => res.data),
 
   searchUsers: (query: string) =>
-    api.get('/users/search', { params: { q: query } }).then((res) => {
+    api.get("/users/search", { params: { q: query } }).then((res) => {
       // Extract users array from nested response
       return (res.data as any).data?.users || res.data.users || [];
     }),
@@ -178,7 +177,7 @@ export const usersApi = {
 export const postsApi = {
   getFeed: (page = 1) =>
     api
-      .get<PaginatedResponse<PostType>>('/feed', { params: { page } })
+      .get<PaginatedResponse<PostType>>("/feed", { params: { page } })
       .then((res) => {
         // Handle the nested data structure from the API
         if ((res.data as any).success && (res.data as any).data) {
@@ -207,9 +206,9 @@ export const postsApi = {
 
   createPost: (formData: FormData) =>
     api
-      .post<PostType>('/posts', formData, {
+      .post<PostType>("/posts", formData, {
         headers: {
-          'Content-Type': 'multipart/form-data',
+          "Content-Type": "multipart/form-data",
         },
       })
       .then((res) => res.data),
@@ -312,16 +311,16 @@ export const followApi = {
     api.get<UserType[]>(`/users/${username}/following`).then((res) => res.data),
 
   getMyFollowers: () =>
-    api.get<UserType[]>('/me/followers').then((res) => res.data),
+    api.get<UserType[]>("/me/followers").then((res) => res.data),
 
-  getMyFollowing: () => api.get('/me/following').then((res) => res.data),
+  getMyFollowing: () => api.get("/me/following").then((res) => res.data),
 };
 
 // ============= SAVES API =============
 export const savesApi = {
   getMySavedPosts: (page = 1, cacheBuster?: string, limit = 50) =>
     api
-      .get<PaginatedResponse<PostType>>('/me/saved', {
+      .get<PaginatedResponse<PostType>>("/me/saved", {
         params: { page, limit, ...(cacheBuster && { t: cacheBuster }) },
       })
       .then((res) => {
@@ -347,7 +346,7 @@ export const savesApi = {
   // Get saved post IDs for the current user (with reasonable limit)
   getSavedPostIds: () =>
     api
-      .get<PaginatedResponse<PostType>>('/me/saved', {
+      .get<PaginatedResponse<PostType>>("/me/saved", {
         params: { page: 1, limit: 50 },
       })
       .then((res) => {
@@ -360,7 +359,7 @@ export const savesApi = {
 export const likesApi = {
   getMyLikes: (page = 1) =>
     api
-      .get<PaginatedResponse<PostType>>('/me/likes', { params: { page } })
+      .get<PaginatedResponse<PostType>>("/me/likes", { params: { page } })
       .then((res) => {
         // Handle both old and new API response formats
         if (res.data.items) {
